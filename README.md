@@ -1,40 +1,52 @@
-# ENG / Yacoub Lamy — نظام المقايسات والتسعير
-
-نظام ويب (Flask) بيوزر وباسورد: ترفع ملفات المشروع (Excel / Word / PDF)، يقراها ويربطها ببعض ويطلعلك الأخطاء، يجيب أسعار اليوم عن طريق Gemini + بحث جوجل، يضيف الربح والضريبة ويحفظ كل مشروع في «المشاريع السابقة».
-
-## التشغيل على جهازك
+ENG / Yacoub Lamy — نظام المقايسات والتسعير
+تطبيق Flask لإدارة مشروعات المقاولات ورفع ملفات Excel وWord وPDF وتحليل البنود والملاحظات بمساعدة Gemini، ثم اقتراح أسعار ومساعدة المستخدم في حساب الربح والضريبة.
+> **تنبيه:** نتائج الذكاء الاصطناعي والأسعار تقديرية وليست مستندًا تعاقديًا أو عرض سعر ملزمًا. راجع الكميات والمواصفات والأسعار والمصادر مع مهندس وموردين قبل الاعتماد.
+التشغيل محليًا
 ```bash
-python -m venv venv
-venv\Scripts\activate        # ويندوز   (لينكس/ماك: source venv/bin/activate)
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+source .venv/bin/activate
+
 pip install -r requirements.txt
-copy .env.example .env       # (لينكس/ماك: cp)  ثم عدّل القيم داخل .env
+```
+انسخ `.env.example` إلى `.env` وضع:
+`ADMIN_USER`
+`ADMIN_PASSWORD` (12 حرفًا على الأقل)
+`SECRET_KEY` عشوائيًا طويلًا (32 حرفًا على الأقل)
+`GEMINI_API_KEY`
+احصل على مفتاح Gemini من https://aistudio.google.com/apikey ثم شغّل:
+```bash
 python app.py
 ```
-افتح http://localhost:5000
-
-مفتاح Gemini من: https://aistudio.google.com/apikey
-
-## الرفع على GitHub
+افتح http://127.0.0.1:5000
+الرفع إلى GitHub
 ```bash
 git init
 git add .
-git commit -m "first version"
+git commit -m "Update construction estimation app"
 git branch -M main
 git remote add origin https://github.com/USERNAME/REPO.git
 git push -u origin main
 ```
-> ملف `.env` متضاف في `.gitignore` — **ماترفعوش أبداً** عشان مفتاح Gemini والباسورد.
-> **GitHub Pages مابيشغلش Python**؛ GitHub هنا مكان تخزين الكود فقط.
-
-## النشر أونلاين (مثال Render)
-1. New → Web Service → اربطه بالـ repo.
-2. Build: `pip install -r requirements.txt` — Start: `gunicorn app:app --timeout 300 --workers 1 --threads 4`
-3. Environment: أضف نفس متغيرات `.env` (ADMIN_USER, ADMIN_PASSWORD, GEMINI_API_KEY ...).
-4. أضف Disk (مثلاً mount على `/var/data`) وخلي `DATA_DIR=/var/data` عشان الملفات والمشاريع ماتضيعش.
-5. فعّل `SESSION_COOKIE_SECURE=1`.
-
-## ملاحظات مهمة
-- أسعار اليوم نتيجة بحث وذكاء اصطناعي: **راجعها وعدّلها** قبل ما تعتمد عليها (الخانات قابلة للتعديل).
-- الفحص الحسابي (كمية × سعر = إجمالي) بيتعمل بالكود نفسه، والباقي (تناقض الملفات والرسومات) بيعتمد على Gemini.
-- Excel المدعوم: xlsx / xlsm (لو عندك xls قديم احفظه xlsx).
-- الرسومات: بتتقرا من ملفات PDF فقط (Gemini بيقرا الصفحات كصور). DWG مش مدعوم.
+لا ترفع ملف `.env` أو مجلد `data/` أو أي مفاتيح سرية. ملف `.gitignore` يستثنيها.
+GitHub Pages لا يشغّل تطبيقات Python/Flask؛ GitHub يحفظ الكود فقط.
+النشر على Render
+أنشئ Web Service واربط مستودع GitHub.
+Build Command: `pip install -r requirements.txt`
+Start Command: `gunicorn app:app --timeout 300 --workers 1 --threads 4`
+أضف متغيرات البيئة المذكورة أعلاه في إعدادات Render.
+أضف Persistent Disk واربطه مثلًا على `/var/data`، واضبط `DATA_DIR=/var/data`.
+اضبط `SESSION_COOKIE_SECURE=1` عند استخدام HTTPS.
+الصيغ المدعومة
+Excel: `.xlsx` و`.xlsm`
+Word: `.docx`
+PDF: `.pdf`
+ملفات Excel القديمة `.xls` وملفات AutoCAD `.dwg` غير مدعومة.
+ملاحظات
+فحص Excel الحسابي آلي ومبدئي؛ قد تختلف النتائج بسبب الخصومات أو الضرائب أو التقريب أو المعادلات المركبة.
+قراءة Excel تعتمد على القيم المحفوظة في الملف؛ افتح الملف في Excel وأعد حسابه وحفظه إذا ظهرت نتائج معادلات فارغة.
+تحليل الرسومات من PDF يعتمد على قدرة نموذج Gemini وحجم الملف.
+الحماية من CSRF مفعّلة. استخدم HTTPS في النشر الفعلي.
+تسجيل الدخول الحالي لحساب إداري واحد، وليس نظام صلاحيات متعدد المستخدمين.
